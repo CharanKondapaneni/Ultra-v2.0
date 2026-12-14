@@ -18,6 +18,7 @@ const OVERRIDES: Record<string, string> = {
   aramco_hse_gm:           'gina',
   aramco_permit_issuer:    'penny',
   aramco_shift_supervisor: 'sally',
+  mdh_caseworker:          'jordan',
 }
 
 export function resolvePersona(id: string): string {

@@ -46,6 +46,12 @@ import GinaDataSourcesPage   from './clients/aramco/gina/DataSourcesPage'
 import SallyDataSourcesPage  from './clients/aramco/sally/DataSourcesPage'
 import PennyDataSourcesPage  from './clients/aramco/penny/DataSourcesPage'
 
+// mdh pages
+import JordanAskPage              from './clients/mdh/jordan/AskPage'
+import JordanLtssIntelligencePage from './clients/mdh/jordan/LtssIntelligencePage'
+import JordanCaseworkPage         from './clients/mdh/jordan/CaseworkPage'
+import JordanDataSourcesPage      from './clients/mdh/jordan/DataSourcesPage'
+
 // nfcu pages — add imports here as pages are built with /build-page
 
 // penfed pages - add imports here as pages are built with /build-page
@@ -145,6 +151,15 @@ const registry: PageRegistry = {
     },
     penny: {
       '/data-sources': PennyDataSourcesPage,
+    },
+  },
+
+  mdh: {
+    jordan: {
+      '/ask':                JordanAskPage,
+      '/ltss-intelligence':  JordanLtssIntelligencePage,
+      '/casework':           JordanCaseworkPage,
+      '/datasources':        JordanDataSourcesPage,
     },
   },
 

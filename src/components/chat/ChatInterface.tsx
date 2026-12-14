@@ -10,6 +10,9 @@ import type { ApiResponse } from '@/api/types'
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type FetchAskFn = (persona: any, query: string, history?: unknown[], sessionId?: string) => Promise<ApiResponse<unknown>>
 
+// Resets to empty on every full page refresh (module reload), persists across in-app navigation.
+const initializedPersonas = new Set<string>()
+
 export interface ChatInterfaceProps {
   persona: string
   fetchAsk: FetchAskFn
@@ -40,24 +43,57 @@ export default function ChatInterface({
   mockChips,
 }: ChatInterfaceProps) {
 
-  const [messages, setMessages] = useState<Message[]>([])
+  const storageKey = `chat:${persona}`
+
+  function loadSession() {
+    if (!initializedPersonas.has(persona)) {
+      // First mount this JS session (fresh page load or refresh) — start clean
+      try { sessionStorage.removeItem(storageKey) } catch { /* ignore */ }
+      initializedPersonas.add(persona)
+      return null
+    }
+    try {
+      const raw = sessionStorage.getItem(storageKey)
+      if (!raw) return null
+      return JSON.parse(raw) as {
+        messages: Message[]
+        history: { role: 'user' | 'assistant'; content: string }[]
+        sessionId: string
+      }
+    } catch { return null }
+  }
+
+  const saved = loadSession()
+
+  const [messages, setMessages] = useState<Message[]>(saved?.messages ?? [])
   const [isTyping, setIsTyping] = useState(false)
   const [chips, setChips] = useState<string[]>(mockChips ?? [])
   const [greetingMsg, setGreetingMsg] = useState<Message | null>(
     mockGreeting ? { id: 'mock-greeting', role: 'assistant', text: mockGreeting, sources: mockSources } : null
   )
   const bottomRef = useRef<HTMLDivElement>(null)
-  const historyRef = useRef<{ role: 'user' | 'assistant'; content: string }[]>([])
+  const historyRef = useRef(saved?.history ?? [] as { role: 'user' | 'assistant'; content: string }[])
   const inflightGreeting = useRef(false)
-  const sessionIdRef = useRef<string>(crypto.randomUUID())
+  const sessionIdRef = useRef<string>(saved?.sessionId ?? crypto.randomUUID())
 
   const isInitialView = messages.length === 0 && !isTyping
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-  }, [messages, isTyping])
+  }, [messages, isTyping, greetingMsg])
 
   useEffect(() => {
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify({
+        messages,
+        history: historyRef.current,
+        sessionId: sessionIdRef.current,
+      }))
+    } catch { /* storage full or unavailable */ }
+  }, [messages])
+
+  useEffect(() => {
+    if (mockGreeting) return
     if (inflightGreeting.current) return
     inflightGreeting.current = true
     fetchAsk(persona, 'greeting', [], sessionIdRef.current)
@@ -79,12 +115,13 @@ export default function ChatInterface({
   }, [persona])
 
   const handleBackToBriefing = useCallback(() => {
+    try { sessionStorage.removeItem(storageKey) } catch { /* ignore */ }
     setMessages([])
     setIsTyping(false)
     setChips([])
     historyRef.current = []
     sessionIdRef.current = crypto.randomUUID()
-  }, [])
+  }, [storageKey])
 
   const handleSend = useCallback(async (query: string) => {
     const userMsg: Message = { id: nextId(), role: 'user', text: query }
@@ -194,7 +231,7 @@ export default function ChatInterface({
             )}
           </AnimatePresence>
 
-          {/* Greeting message — always visible once loaded */}
+          {/* Greeting message — below the AI Conversation divider */}
           {greetingMsg && (
             <motion.div
               key="greeting"

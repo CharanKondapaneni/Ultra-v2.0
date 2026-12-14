@@ -84,13 +84,6 @@ function StatCard({ stat, onClick }: { stat: KpiStat; onClick: (chip: string) =>
         <div className="min-w-0 flex-1 flex flex-col gap-[2px]">
           <span className="text-[14px] font-bold text-text leading-none truncate">{stat.value}</span>
           <span className="text-[10px] text-text-subtle font-medium leading-none truncate">{stat.label}</span>
-          {stat.trend && (
-            <span className={`text-[9.5px] font-semibold leading-none truncate ${
-              stat.positive ? 'text-success-600' : 'text-warning-600'
-            }`}>
-              {stat.trend}
-            </span>
-          )}
         </div>
       </div>
     </div>
