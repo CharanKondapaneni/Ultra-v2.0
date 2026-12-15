@@ -50,6 +50,12 @@ import PennyDataSourcesPage  from './clients/aramco/penny/DataSourcesPage'
 import CustOilgasAskPage  from './clients/halvora_energy/cust_oilgas/AskPage'
 import ExecOilgasAskPage  from './clients/halvora_energy/exec_oilgas/AskPage'
 
+// mdh pages
+import JordanAskPage              from './clients/mdh/jordan/AskPage'
+import JordanLtssIntelligencePage from './clients/mdh/jordan/LtssIntelligencePage'
+import JordanCaseworkPage         from './clients/mdh/jordan/CaseworkPage'
+import JordanDataSourcesPage      from './clients/mdh/jordan/DataSourcesPage'
+
 // nfcu pages — add imports here as pages are built with /build-page
 
 // penfed pages - add imports here as pages are built with /build-page
@@ -158,6 +164,15 @@ const registry: PageRegistry = {
     },
     exec_oilgas: {
       '/ask': ExecOilgasAskPage,
+    },
+  },
+
+  mdh: {
+    jordan: {
+      '/ask':                JordanAskPage,
+      '/ltss-intelligence':  JordanLtssIntelligencePage,
+      '/casework':           JordanCaseworkPage,
+      '/datasources':        JordanDataSourcesPage,
     },
   },
 

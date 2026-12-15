@@ -1,0 +1,17 @@
+[
+  {
+    "id": "mdh_caseworker",
+    "client_id": "mdh",
+    "name": "Jordan Ellis",
+    "initials": "JE",
+    "role": "Caseworker / Supervisor",
+    "greeting": "Jordan",
+    "default": true,
+    "nav": [
+      { "key": "ask",               "label": "Ask the AI",        "path": "/ask",               "icon_url": "icons/nav/ask.svg" },
+      { "key": "ltssIntelligence",  "label": "LTSS Intelligence", "path": "/ltss-intelligence", "icon_url": "icons/nav/member-journey.svg" },
+      { "key": "casework",          "label": "Casework",          "path": "/casework",          "icon_url": "icons/nav/my-reports.svg" },
+      { "key": "dataSources",       "label": "Data Sources",      "path": "/datasources",       "icon_url": "icons/nav/data-sources.svg" }
+    ]
+  }
+]

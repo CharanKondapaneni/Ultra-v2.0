@@ -118,5 +118,15 @@
     "logo_url": "logos/fs-logo.svg",
     "primary_color": "#0F766E",
     "slug": "rshs"
+  },
+  {
+    "id": "mdh",
+    "market_id": "sled",
+    "name": "Maryland Department of Health",
+    "name_lines": ["Maryland Department Of", "Health"],
+    "tagline": "LTSS & MEDICAID INTELLIGENCE",
+    "logo_url": "logos/mdh-logo.png",
+    "primary_color": "#1a4480",
+    "slug": "mdh"
   }
 ]

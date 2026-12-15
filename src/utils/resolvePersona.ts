@@ -21,6 +21,7 @@ const OVERRIDES: Record<string, string> = {
   // Role-ID pages: kept as is (the default rule would turn both into "oilgas")
   cust_oilgas:             'cust_oilgas',
   exec_oilgas:             'exec_oilgas',
+  mdh_caseworker:          'jordan',
 }
 
 export function resolvePersona(id: string): string {

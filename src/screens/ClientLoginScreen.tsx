@@ -53,7 +53,7 @@ export default function ClientLoginScreen() {
 
       <div className="relative w-full max-w-sm">
         <div className="flex flex-col items-center text-center mb-8">
-          {client?.logo_url && (
+          {client?.logo_url && resolveAsset(client.logo_url) && (
             <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-lg ring-1 ring-white/10 mb-5">
               <img src={resolveAsset(client.logo_url)} alt={client.name} className="h-10 w-10 object-contain" />
             </div>
