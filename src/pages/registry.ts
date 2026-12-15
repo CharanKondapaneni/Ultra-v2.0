@@ -46,6 +46,10 @@ import GinaDataSourcesPage   from './clients/aramco/gina/DataSourcesPage'
 import SallyDataSourcesPage  from './clients/aramco/sally/DataSourcesPage'
 import PennyDataSourcesPage  from './clients/aramco/penny/DataSourcesPage'
 
+// halvora_energy pages (TrackLynk AI, oil and gas)
+import CustOilgasAskPage  from './clients/halvora_energy/cust_oilgas/AskPage'
+import ExecOilgasAskPage  from './clients/halvora_energy/exec_oilgas/AskPage'
+
 // nfcu pages — add imports here as pages are built with /build-page
 
 // penfed pages - add imports here as pages are built with /build-page
@@ -145,6 +149,15 @@ const registry: PageRegistry = {
     },
     penny: {
       '/data-sources': PennyDataSourcesPage,
+    },
+  },
+
+  halvora_energy: {
+    cust_oilgas: {
+      '/ask': CustOilgasAskPage,
+    },
+    exec_oilgas: {
+      '/ask': ExecOilgasAskPage,
     },
   },
 

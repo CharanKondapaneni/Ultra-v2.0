@@ -1,6 +1,6 @@
 import type { Client, Persona } from '@/config-db'
 
-const BASE = import.meta.env.VITE_ULTRA_API_BASE?.replace(/\/$/, '') ?? 'http://127.0.0.1:8001'
+const BASE = import.meta.env.VITE_ULTRA_API_BASE?.replace(/\/$/, '') ?? 'http://127.0.0.1:8000'
 
 function authHeader(): Record<string, string> {
   const token = localStorage.getItem('ultra_token')

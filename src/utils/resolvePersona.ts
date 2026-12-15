@@ -18,6 +18,9 @@ const OVERRIDES: Record<string, string> = {
   aramco_hse_gm:           'gina',
   aramco_permit_issuer:    'penny',
   aramco_shift_supervisor: 'sally',
+  // Role-ID pages: kept as is (the default rule would turn both into "oilgas")
+  cust_oilgas:             'cust_oilgas',
+  exec_oilgas:             'exec_oilgas',
 }
 
 export function resolvePersona(id: string): string {

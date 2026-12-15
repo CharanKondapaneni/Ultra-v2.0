@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ChevronLeft, ChevronRight, Activity, AlertTriangle, ArrowLeftRight, Award, BadgeDollarSign, BarChart3, Brain, Briefcase, Building2, CalendarClock, CalendarDays, CheckCircle2, ClipboardCheck, ClipboardList, Clock, CreditCard, Database, DollarSign, Droplets, FileCheck2, FileEdit, FileText, FileWarning, Flame, Gauge, GitCompareArrows, Headphones, Home, Layers, ListChecks, MessageSquare, Percent, PhoneCall, PiggyBank, Receipt, Scale, Search, ShieldAlert, ShieldCheck, ShieldOff, Sparkles, Star, Target, Timer, TrendingDown, TrendingUp, UserCheck, Users, Wallet } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Activity, AlertTriangle, ArrowLeftRight, Award, BadgeDollarSign, BarChart3, Brain, Briefcase, Building2, CalendarClock, CalendarDays, CheckCircle2, ClipboardCheck, ClipboardList, Clock, CreditCard, Database, DollarSign, Droplets, FileCheck2, FileEdit, FileText, FileWarning, Flame, Gauge, GitCompareArrows, Headphones, Home, Layers, ListChecks, MessageSquare, Percent, PhoneCall, PiggyBank, Receipt, Route, Scale, Search, ShieldAlert, ShieldCheck, ShieldOff, Sparkles, Star, Target, Timer, TrendingDown, TrendingUp, Truck, UserCheck, Users, Wallet, Wrench } from 'lucide-react'
 import type { ComponentType } from 'react'
 
 // ── Icon registry ─────────────────────────────────────────────────────────────
@@ -20,6 +20,7 @@ const ICONS: Record<string, IconComponent> = {
   'search': Search, 'shield-alert': ShieldAlert, 'shield-check': ShieldCheck, 'shield-off': ShieldOff,
   'sparkles': Sparkles, 'star': Star, 'target': Target, 'timer': Timer, 'trending-down': TrendingDown,
   'trending-up': TrendingUp, 'user-check': UserCheck, 'users': Users, 'wallet': Wallet,
+  'route': Route, 'truck': Truck, 'wrench': Wrench,
 }
 
 // ── Tone map ──────────────────────────────────────────────────────────────────
