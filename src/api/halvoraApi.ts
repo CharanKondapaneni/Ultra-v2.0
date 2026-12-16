@@ -7,6 +7,7 @@
 import type { ApiResponse } from './types'
 import type { HalvoraKpisResponse } from './halvoraKpis'
 import type { HalvoraSignalsResponse } from './halvoraSignals'
+import { GREETING_QUERY, briefingRequest, questionRequest, toAskResponse, type HalvoraAskResponse } from './halvoraAsk'
 
 const BASE = import.meta.env.VITE_ULTRA_API_BASE?.replace(/\/$/, '') ?? 'http://127.0.0.1:8001'
 
@@ -30,22 +31,29 @@ async function postJson<R>(path: string, body: Record<string, unknown>): Promise
   return res.json() as Promise<R>
 }
 
-const post = <T>(path: string, body: Record<string, unknown>) =>
-  postJson<ApiResponse<T>>(path, body)
-
 // Persona param is kept for API compatibility with ChatInterface and callers — not sent to the server.
 // Halvora signals come from the Insights Server as { priority_signals: { cards: [...] } }, not the
 // ApiResponse envelope — see halvoraSignals.ts for the shape and the mapping onto the shared card.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export const fetchSignals = (_persona?: HalvoraPersona) =>
-  postJson<HalvoraSignalsResponse>('/api/signals', { category: [{ component: 'SignalCard' }] })
+  postJson<HalvoraSignalsResponse>('/api/signals', { category: [{ component: 'priority_signals' }] })
 
 // Halvora KPIs come from the Insights Server as { kpis: { cards: [...] } }, not the ApiResponse
 // envelope — see halvoraKpis.ts for the shape and the mapping onto the shared KPI tile.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export const fetchKpis = (_persona?: HalvoraPersona) =>
-  postJson<HalvoraKpisResponse>('/api/kpis', { category: [{ component: 'KpiCarousel' }] })
+  postJson<HalvoraKpisResponse>('/api/kpis', { category: [{ component: 'kpis' }] })
 
+// Halvora Ask body: { query, conversation_history, genui_component }. The answer is the Insights
+// Server's filled components, not the ApiResponse envelope — see halvoraAsk.ts.
+// The page's opening 'greeting' call is sent as the morning briefing, asking the server to fill
+// ai_summary, site_situation_map, source_chips and suggested_questions.
+// sessionId is not part of the Halvora Ask body.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-export const fetchAsk = (_persona: HalvoraPersona | string, query: string, conversationHistory: unknown[] = [], sessionId?: string) =>
-  post('/api/ask', { query, conversation_history: conversationHistory, genui_component_ids: [], session_id: sessionId })
+export const fetchAsk = async (_persona: HalvoraPersona | string, query: string, conversationHistory: unknown[] = [], _sessionId?: string): Promise<ApiResponse> => {
+  const body = query === GREETING_QUERY
+    ? briefingRequest()
+    : questionRequest(query, conversationHistory)
+  const res = await postJson<HalvoraAskResponse>('/api/ask', { ...body })
+  return toAskResponse(res)
+}
