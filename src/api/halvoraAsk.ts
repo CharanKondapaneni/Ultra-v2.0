@@ -202,9 +202,17 @@ export interface HalvoraAskResponse {
 
 // ── Mapping onto the ApiResponse ChatInterface reads ───────────────────────────
 
-const clean = (s: string | null | undefined) => (typeof s === 'string' ? s.trim() : '')
+/**
+ * A value the server left unfilled still holds the request's type text ("String | null",
+ * "critical | warning | info | null"…). Those are placeholders, not content: never show them.
+ */
+const PLACEHOLDER = /^\s*[\w-]+(\s*\|\s*[\w-]+)*\s*\|\s*null\s*$/i
+export const isPlaceholder = (s: unknown): boolean => typeof s === 'string' && PLACEHOLDER.test(s)
 
-/** The summary as chat text: sections as paragraphs, a heading in bold, items as numbered "- " lines (bold label — detail). */
+const clean = (s: string | null | undefined) =>
+  typeof s === 'string' && !isPlaceholder(s) ? s.trim() : ''
+
+/** The summary as chat text: sections as paragraphs, a heading in bold, items as numbered lines (bold label — detail); unfilled placeholders are dropped. */
 export function summaryText(summary: AiSummaryComponent | undefined): string | null {
   const blocks = (summary?.sections ?? []).map(section => {
     const lines: string[] = []
@@ -216,7 +224,7 @@ export function summaryText(summary: AiSummaryComponent | undefined): string | n
       const detail = clean(item?.detail)
       if (!label && !detail) continue
       n += 1
-      lines.push(`- ${n}. ${label ? `**${label}**` : ''}${label && detail ? ' — ' : ''}${detail}`)
+      lines.push(`${n}. ${label ? `**${label}**` : ''}${label && detail ? ' — ' : ''}${detail}`)
     }
     return lines.join('\n')
   }).filter(Boolean)

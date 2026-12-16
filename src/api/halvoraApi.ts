@@ -57,3 +57,8 @@ export const fetchAsk = async (_persona: HalvoraPersona | string, query: string,
   const res = await postJson<HalvoraAskResponse>('/api/ask', { ...body })
   return toAskResponse(res)
 }
+
+// The opening briefing as the Insights Server filled it (ai_summary, site_situation_map,
+// source_chips, suggested_questions). Callers fall back to the static briefing when it is empty.
+export const fetchBriefing = () =>
+  postJson<HalvoraAskResponse>('/api/ask', { ...briefingRequest() })

@@ -7,6 +7,13 @@ import ChatInput from './ChatInput'
 import FollowUpChips from './FollowUpChips'
 import type { ApiResponse } from '@/api/types'
 
+/** An answer the page has ready for a question, shown instead of calling the Ask API. */
+export interface PreparedAnswer {
+  message: Omit<Message, 'id' | 'role' | 'preparedFor'>
+  inline?: ReactNode[]
+  chips?: string[]
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type FetchAskFn = (persona: any, query: string, history?: unknown[], sessionId?: string) => Promise<ApiResponse<unknown>>
 
@@ -25,6 +32,23 @@ export interface ChatInterfaceProps {
   mockGreeting?: string
   mockSources?: string[]
   mockChips?: string[]
+  /**
+   * A greeting the page builds itself (e.g. from its own briefing call). When this prop is given
+   * (even as null while loading), ChatInterface does not fetch the greeting.
+   */
+  greetingMessage?: Message | null
+  /** Components shown inside the greeting message (e.g. a site map). */
+  greetingInline?: ReactNode[]
+  /** Chips that come with greetingMessage. */
+  greetingChips?: string[]
+  /** Highlight the first chip with an arrow. */
+  highlightFirstChip?: boolean
+  /** Handle a chip click; return true when handled (e.g. navigated), else the chip is asked. */
+  onChipClick?: (chip: string) => boolean
+  /** A window CustomEvent name whose detail (a question) is asked in this chat. */
+  askEvent?: string
+  /** Answers the page has ready for some questions; null means ask the API. */
+  preparedAnswer?: (query: string) => PreparedAnswer | null
 }
 
 let msgCounter = 0
@@ -41,7 +65,15 @@ export default function ChatInterface({
   mockGreeting,
   mockSources,
   mockChips,
+  greetingMessage,
+  greetingInline,
+  greetingChips,
+  highlightFirstChip,
+  onChipClick,
+  askEvent,
+  preparedAnswer,
 }: ChatInterfaceProps) {
+  const pageGreeting = greetingMessage !== undefined
 
   const storageKey = `chat:${persona}`
 
@@ -92,8 +124,14 @@ export default function ChatInterface({
     } catch { /* storage full or unavailable */ }
   }, [messages])
 
+  // The page's own greeting chips, once they arrive (only while the briefing view shows)
   useEffect(() => {
-    if (mockGreeting) return
+    if (pageGreeting && greetingChips && messages.length === 0) setChips(greetingChips)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [greetingChips])
+
+  useEffect(() => {
+    if (mockGreeting || pageGreeting) return
     if (inflightGreeting.current) return
     inflightGreeting.current = true
     fetchAsk(persona, 'greeting', [], sessionIdRef.current)
@@ -118,10 +156,10 @@ export default function ChatInterface({
     try { sessionStorage.removeItem(storageKey) } catch { /* ignore */ }
     setMessages([])
     setIsTyping(false)
-    setChips([])
+    setChips(pageGreeting && greetingChips ? greetingChips : [])
     historyRef.current = []
     sessionIdRef.current = crypto.randomUUID()
-  }, [storageKey])
+  }, [storageKey, pageGreeting, greetingChips])
 
   const handleSend = useCallback(async (query: string) => {
     const userMsg: Message = { id: nextId(), role: 'user', text: query }
@@ -130,6 +168,17 @@ export default function ChatInterface({
     setChips([])
 
     historyRef.current.push({ role: 'user', content: query })
+
+    const prepared = preparedAnswer?.(query)
+    if (prepared) {
+      await new Promise(r => setTimeout(r, 700))
+      const aiMsg: Message = { ...prepared.message, id: nextId(), role: 'assistant', preparedFor: query }
+      historyRef.current.push({ role: 'assistant', content: aiMsg.text })
+      setMessages(prev => [...prev, aiMsg])
+      setChips(prepared.chips ?? [])
+      setIsTyping(false)
+      return
+    }
 
     try {
       const res = await fetchAsk(persona, query, historyRef.current.slice(0, -1), sessionIdRef.current)
@@ -156,7 +205,25 @@ export default function ChatInterface({
     } finally {
       setIsTyping(false)
     }
-  }, [persona])
+  }, [persona, preparedAnswer])
+
+  const handleChipClick = useCallback((chip: string) => {
+    if (onChipClick?.(chip)) return
+    handleSend(chip)
+  }, [onChipClick, handleSend])
+
+  // Questions asked from elsewhere on the page (e.g. a line in the site map)
+  useEffect(() => {
+    if (!askEvent) return
+    const onAsk = (e: Event) => {
+      const q = (e as CustomEvent<string>).detail
+      if (typeof q === 'string' && q.trim()) handleChipClick(q.trim())
+    }
+    window.addEventListener(askEvent, onAsk)
+    return () => window.removeEventListener(askEvent, onAsk)
+  }, [askEvent, handleChipClick])
+
+  const shownGreeting = pageGreeting ? greetingMessage ?? null : greetingMsg
 
   return (
     <div
@@ -232,7 +299,7 @@ export default function ChatInterface({
           </AnimatePresence>
 
           {/* Greeting message — below the AI Conversation divider */}
-          {greetingMsg && (
+          {shownGreeting && (
             <motion.div
               key="greeting"
               initial={{ opacity: 0, y: 6 }}
@@ -240,7 +307,11 @@ export default function ChatInterface({
               transition={{ duration: 0.35, delay: 0.15 }}
               className="mb-4"
             >
-              <ChatMessage message={greetingMsg} personaInitials={initials} />
+              <ChatMessage
+                message={shownGreeting}
+                inlineComponents={pageGreeting ? greetingInline : undefined}
+                personaInitials={initials}
+              />
             </motion.div>
           )}
 
@@ -251,7 +322,7 @@ export default function ChatInterface({
                 <ChatMessage
                   key={msg.id}
                   message={msg}
-                  inlineComponents={inlineMap[msg.id]}
+                  inlineComponents={inlineMap[msg.id] ?? (msg.preparedFor ? preparedAnswer?.(msg.preparedFor)?.inline : undefined)}
                   personaInitials={initials}
                 />
               ))}
@@ -272,7 +343,11 @@ export default function ChatInterface({
         <div className="absolute -top-6 left-0 right-0 h-6 bg-gradient-to-t from-surface to-transparent pointer-events-none" />
         <div className="max-w-5xl mx-auto">
           {!isTyping && chips.length > 0 && (
-            <FollowUpChips chips={chips} onChipClick={handleSend} />
+            <FollowUpChips
+              chips={chips}
+              recommendedChip={highlightFirstChip ? chips[0] : undefined}
+              onChipClick={handleChipClick}
+            />
           )}
           <ChatInput
             onSend={handleSend}

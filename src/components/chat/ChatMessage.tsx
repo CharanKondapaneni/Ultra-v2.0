@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
-import { Bot } from 'lucide-react'
-import { Component } from 'react'
+import { Bot, ChevronRight, Sparkles } from 'lucide-react'
+import { Component, useState } from 'react'
 import type { ReactNode, ErrorInfo } from 'react'
 import SourceBadge from './SourceBadge'
 import MessageFeedback from './MessageFeedback'
@@ -10,6 +10,35 @@ export interface Message {
   role: 'user' | 'assistant'
   text: string
   sources?: string[]
+  /** Kind of each source (by label), for its dot colour. */
+  sourceCategories?: Record<string, string>
+  /** The AI capability that produced the answer, shown beside the feedback buttons. */
+  capability?: { label: string; description?: string | null }
+  /** Set on an answer the page prepared itself: the question it answers (to rebuild its components). */
+  preparedFor?: string
+}
+
+function CapabilityButton({ label, description }: { label: string; description?: string | null }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <span className="relative inline-flex">
+      <button
+        type="button"
+        onClick={() => description && setOpen(o => !o)}
+        aria-expanded={open}
+        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium text-text-muted bg-surface-2 border border-border-subtle hover:text-brand hover:border-brand/30 transition-colors cursor-pointer"
+      >
+        <Sparkles className="w-3 h-3" />
+        {label}
+        <ChevronRight className={`w-3 h-3 transition-transform ${open ? 'rotate-90' : ''}`} />
+      </button>
+      {open && description && (
+        <span className="absolute left-0 top-full mt-1.5 z-10 w-72 rounded-xl border border-border bg-surface p-3 text-[11px] leading-relaxed text-text-muted shadow-lg">
+          {description}
+        </span>
+      )}
+    </span>
+  )
 }
 
 // ── VizErrorBoundary ──────────────────────────────────────────────────────────
@@ -106,6 +135,14 @@ export default function ChatMessage({ message, inlineComponents, personaInitials
           })}
         </div>
 
+        {/* Capability + feedback, right under the bubble */}
+        {!isUser && message.capability && (
+          <div className="mt-2.5 pl-0.5 flex flex-wrap items-center gap-1.5">
+            <CapabilityButton label={message.capability.label} description={message.capability.description} />
+            <MessageFeedback messageId={message.id} />
+          </div>
+        )}
+
         {/* Inline components */}
         {inlineComponents && inlineComponents.length > 0 && (
           <div className="mt-3 space-y-3">
@@ -116,12 +153,12 @@ export default function ChatMessage({ message, inlineComponents, personaInitials
         )}
 
         {/* Source badges + feedback */}
-        {!isUser && (
+        {!isUser && (!message.capability || (message.sources?.length ?? 0) > 0) && (
           <div className="mt-2.5 pl-0.5 flex flex-wrap items-center gap-1.5">
             {message.sources?.map((src, idx) => (
-              <SourceBadge key={idx} source={src} />
+              <SourceBadge key={idx} source={src} category={message.sourceCategories?.[src]} />
             ))}
-            <MessageFeedback messageId={message.id} />
+            {!message.capability && <MessageFeedback messageId={message.id} />}
           </div>
         )}
       </div>

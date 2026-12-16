@@ -8,6 +8,7 @@ import { fetchAsk, fetchSignals, fetchKpis } from '@/api/halvoraApi'
 import { toKpiCarouselData } from '@/api/halvoraKpis'
 import { toInsightSignals } from '@/api/halvoraSignals'
 import { useSession } from '@/auth/SessionContext'
+import { useHalvoraBriefing, HALVORA_ASK_EVENT } from '../shared/useHalvoraBriefing'
 
 /** Role: exec_oilgas — Site General Manager (plain-words seat). Name and initials come from the signed-in persona. */
 const ROLE_ID = 'exec_oilgas'
@@ -18,6 +19,9 @@ export default function AskPage() {
   const { sessionPersona } = useSession()
   const [signals, setSignals] = useState<InsightSignal[]>([])
   const [kpiData, setKpiData] = useState<CapmKpiCarouselData | null>(null)
+  // The signed-in person's name in the briefing greeting (Paul, Sara…)
+  const firstName = sessionPersona?.greeting?.trim() || sessionPersona?.name?.trim().split(/\s+/)[0] || ''
+  const briefing = useHalvoraBriefing(firstName)
 
   useEffect(() => {
     if (inflightBriefing) return
@@ -57,7 +61,7 @@ export default function AskPage() {
                   signal={signal}
                   index={idx}
                   onClick={() => {
-                    if (signal.chipText) window.dispatchEvent(new CustomEvent('fiona:chip', { detail: signal.chipText }))
+                    if (signal.chipText) window.dispatchEvent(new CustomEvent(HALVORA_ASK_EVENT, { detail: signal.chipText }))
                   }}
                 />
               ))}
@@ -90,6 +94,7 @@ export default function AskPage() {
       initials={sessionPersona?.initials ?? ''}
       placeholder="Ask about people on site, risky jobs, permits or safety equipment…"
       briefingSlot={briefingSlot}
+      {...briefing}
     />
   )
 }
